@@ -1,7 +1,7 @@
 {
-  "name": "sokastar-webhook",
+  "name": "sherifftips-backend",
   "version": "3.0.0",
-  "description": "Sokastar Safaricom Daraja C2B (Buy Goods) webhook server with Supabase",
+  "description": "SheriffTips Safaricom Daraja C2B (Buy Goods) webhook server with Supabase",
   "main": "server.js",
   "engines": {
     "node": ">=18"

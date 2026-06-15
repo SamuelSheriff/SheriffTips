@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sokastar Admin Panel</title>
+<title>SheriffTips Payment Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root {
-  --green: #00c853; --green-dark: #007c2e; --green-dim: rgba(0,200,83,0.12);
-  --gold: #ffd600; --dark: #0a0f0a; --dark2: #111811; --dark3: #1a231a;
-  --card: #152015; --card2: #1c2a1c; --border: rgba(0,200,83,0.18);
-  --border2: rgba(0,200,83,0.08); --text: #e8f5e9; --muted: #7a9e7a;
+  --green: #C9A84C; --green-dark: #8a7234; --green-dim: rgba(201,168,76,0.12);
+  --gold: #ffd600; --dark: #080808; --dark2: #0d0d0d; --dark3: #181818;
+  --card: #141414; --card2: #1c1c1c; --border: rgba(201,168,76,0.18);
+  --border2: rgba(201,168,76,0.08); --text: #F0F0F0; --muted: #8a8a8a;
   --red: #ff4444; --blue: #2196f3; --white: #ffffff; --sidebar-w: 240px;
   --orange: #ff9800;
 }
@@ -199,12 +199,12 @@ tbody td{padding:13px 18px;font-size:0.9rem;color:var(--text);}
   <div class="login-card">
     <div class="login-logo">
       <div class="logo-star"></div>
-      <div class="login-logo-text">Soka<span>star</span></div>
+      <div class="login-logo-text">Sheriff<span>Tips</span></div>
     </div>
     <div class="login-tagline">Admin Panel — Authorized Access Only</div>
     <div class="login-error" id="login-error">Invalid email or password. Please try again.</div>
     <label class="login-label">Email Address</label>
-    <input type="email" class="login-input" id="login-email" placeholder="admin@sokastar.com">
+    <input type="email" class="login-input" id="login-email" placeholder="admin@sherifftips.com">
     <label class="login-label">Password</label>
     <input type="password" class="login-input" id="login-pass" placeholder="••••••••••">
     <button class="login-btn" onclick="doLogin()">Sign In to Dashboard</button>
@@ -219,7 +219,7 @@ tbody td{padding:13px 18px;font-size:0.9rem;color:var(--text);}
     <div class="sidebar">
       <div class="sidebar-logo">
         <div class="logo-star"></div>
-        <div class="sidebar-logo-text">Soka<span>star</span></div>
+        <div class="sidebar-logo-text">Sheriff<span>Tips</span></div>
       </div>
       <div class="sidebar-admin-tag">Admin Panel</div>
       <nav class="sidebar-nav">
@@ -578,24 +578,26 @@ let revenueChart = null, packageChart = null;
 let txPage = 1; const TX_PER_PAGE = 15;
 let chartDays = 7;
 let syncTimer  = null;
-let webhookCfg = { serverUrl: 'https://sokastar.com', apiKey: 'sokastar-20-26', interval: 5 };
+let webhookCfg = { serverUrl: window.location.origin, apiKey: 'sokastar-20-26', interval: 5 };
 let syncLog    = [];
 
 // storage helper methods
-function saveDB()  { try { localStorage.setItem('sokastar_db', JSON.stringify(db)); } catch(e){} }
-function loadDB()  { try { const r = localStorage.getItem('sokastar_db'); if(r) db = JSON.parse(r); } catch(e){} }
+function saveDB()  { try { localStorage.setItem('sherifftips_db', JSON.stringify(db)); } catch(e){} }
+function loadDB()  { try { const r = localStorage.getItem('sherifftips_db'); if(r) db = JSON.parse(r); } catch(e){} }
 
-function saveWebhookCfg() { try { localStorage.setItem('sokastar_wh', JSON.stringify(webhookCfg)); } catch(e){} }
+function saveWebhookCfg() { try { localStorage.setItem('sherifftips_wh', JSON.stringify(webhookCfg)); } catch(e){} }
 function loadWebhookCfg() {
-  try { const r = localStorage.getItem('sokastar_wh'); if(r) webhookCfg = JSON.parse(r); } catch(e){}
+  try { const r = localStorage.getItem('sherifftips_wh'); if(r) webhookCfg = JSON.parse(r); } catch(e){}
   // Backfill connection defaults so the dashboard auto-syncs with no manual setup
-  if (!webhookCfg.serverUrl) webhookCfg.serverUrl = 'https://sokastar.com';
+  if (!webhookCfg.serverUrl || webhookCfg.serverUrl.includes('sokastar.com')) {
+    webhookCfg.serverUrl = window.location.origin;
+  }
   if (!webhookCfg.apiKey)    webhookCfg.apiKey    = 'sokastar-20-26';
   if (!webhookCfg.interval || webhookCfg.interval === 60) webhookCfg.interval = 5;
 }
 
-function saveLog() { try { localStorage.setItem('sokastar_log', JSON.stringify(syncLog.slice(-100))); } catch(e){} }
-function loadLog() { try { const r = localStorage.getItem('sokastar_log'); if(r) syncLog = JSON.parse(r); } catch(e){} }
+function saveLog() { try { localStorage.setItem('sherifftips_log', JSON.stringify(syncLog.slice(-100))); } catch(e){} }
+function loadLog() { try { const r = localStorage.getItem('sherifftips_log'); if(r) syncLog = JSON.parse(r); } catch(e){} }
 
 // Buy Goods (till) C2B callbacks deliver a hashed MSISDN, not a real phone
 // (and only the customer's first name). Detect the hash and show the full name
@@ -625,7 +627,7 @@ function doLogin() {
   const pass  = document.getElementById('login-pass').value;
   const err   = document.getElementById('login-error');
   if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-    try { localStorage.setItem('sokastar_auth', '1'); } catch(e){}
+    try { localStorage.setItem('sherifftips_auth', '1'); } catch(e){}
     enterAdmin();
   } else {
     err.style.display = 'block';
@@ -635,7 +637,7 @@ function doLogin() {
 
 // Keep the session across refreshes: if previously logged in, skip the login screen.
 function restoreSession() {
-  try { if (localStorage.getItem('sokastar_auth') === '1') enterAdmin(); } catch(e){}
+  try { if (localStorage.getItem('sherifftips_auth') === '1') enterAdmin(); } catch(e){}
 }
 
 document.addEventListener('keydown', e => {
@@ -643,7 +645,7 @@ document.addEventListener('keydown', e => {
 });
 
 function doLogout() {
-  try { localStorage.removeItem('sokastar_auth'); } catch(e){}
+  try { localStorage.removeItem('sherifftips_auth'); } catch(e){}
   stopSync();
   document.getElementById('admin-screen').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
