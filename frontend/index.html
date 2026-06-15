@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SheriffTips – Certified Winning Predictions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black:#080808; --card:#141414; --card2:#1c1c1c; --border:#272727; --border2:#333;
+      --gold:#C9A84C; --gold-dim:#8a7234; --gold-pale:#f0d98a;
+      --text:#F0F0F0; --muted:#777; --muted2:#aaa;
+      --win:#4CAF50; --loss:#e05252; --radius:10px; --nav-h:64px;
+    }
+    html { scroll-behavior:smooth; }
+    body { background:var(--black); color:var(--text); font-family:'Inter',sans-serif; line-height:1.6; overflow-x:hidden; min-height:100vh; }
+    a { color:inherit; text-decoration:none; }
+    img { max-width:100%; display:block; }
+
+    /* BUTTONS */
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:0.4rem; padding:0.6rem 1.5rem; border-radius:5px; font-weight:600; font-size:0.875rem; transition:all 0.18s; border:none; cursor:pointer; white-space:nowrap; font-family:'Inter',sans-serif; }
+    .btn-gold { background:var(--gold); color:#000; }
+    .btn-gold:hover { background:var(--gold-pale); transform:translateY(-1px); }
+    .btn-outline { background:transparent; border:1.5px solid var(--gold); color:var(--gold); }
+    .btn-outline:hover { background:var(--gold); color:#000; }
+    .btn-sm { padding:0.4rem 1rem; font-size:0.78rem; }
+
+    /* NAV */
+    .navbar { position:sticky; top:0; z-index:200; height:var(--nav-h); background:rgba(8,8,8,0.97); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 1.5rem; gap:1.5rem; }
+    .nav-logo { display:flex; align-items:center; gap:0.6rem; flex-shrink:0; }
+    .nav-logo-text { font-family:'Bebas Neue',sans-serif; font-size:1.55rem; letter-spacing:0.06em; line-height:1; }
+    .nav-logo-text span { color:var(--gold); }
+    .badge-icon { width:36px; height:36px; flex-shrink:0; }
+    .sheriff-badge-svg { width:100%; height:100%; }
+    .nav-links { display:flex; align-items:center; gap:0.25rem; margin-left:auto; }
+    .nav-links a { padding:0.4rem 0.85rem; border-radius:5px; font-size:0.85rem; font-weight:500; color:var(--muted2); transition:color 0.15s,background 0.15s; }
+    .nav-links a:hover, .nav-links a.active { color:var(--gold); background:rgba(201,168,76,0.08); }
+    .nav-cta { margin-left:0.5rem; }
+    .hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; padding:4px; margin-left:auto; cursor:pointer; }
+    .hamburger span { display:block; width:24px; height:2px; background:var(--text); border-radius:2px; }
+    .mobile-menu { display:none; flex-direction:column; background:var(--card); border-bottom:1px solid var(--border); padding:1rem 1.5rem; gap:0.25rem; }
+    .mobile-menu a { display:block; padding:0.65rem 0.5rem; font-size:0.95rem; font-weight:500; color:var(--muted2); border-bottom:1px solid var(--border); }
+    .mobile-menu a:last-child { border-bottom:none; }
+    .mobile-menu a.active, .mobile-menu a:hover { color:var(--gold); }
+    .mobile-menu.open { display:flex; }
+
+    /* HERO */
+    .hero { position:relative; min-height:92vh; display:flex; align-items:center; overflow:hidden; }
+    .hero-bg { position:absolute; inset:0; object-fit:cover; width:100%; height:100%; z-index:0; opacity:0.3; }
+    .hero-overlay { position:absolute; inset:0; background:linear-gradient(120deg,rgba(8,8,8,0.97) 45%,rgba(8,8,8,0.5) 100%); z-index:1; }
+    .hero-content { position:relative; z-index:2; max-width:1120px; margin:0 auto; padding:4rem 1.5rem; display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; width:100%; }
+    .eyebrow { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--gold); letter-spacing:0.18em; text-transform:uppercase; margin-bottom:0.6rem; }
+    .hero-eyebrow { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--gold); letter-spacing:0.2em; text-transform:uppercase; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+    .hero-eyebrow::before { content:''; display:inline-block; width:20px; height:1px; background:var(--gold); }
+    .hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(3.5rem,8vw,6.5rem); line-height:0.92; letter-spacing:0.02em; margin-bottom:1.5rem; }
+    .hero h1 .gold { color:var(--gold); display:block; }
+    .hero-sub { color:var(--muted2); font-size:1rem; max-width:400px; margin-bottom:2rem; line-height:1.7; }
+    .hero-btns { display:flex; gap:0.8rem; flex-wrap:wrap; }
+    .hero-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-top:3rem; }
+    .hero-stat { background:var(--card); padding:1.2rem 1rem; text-align:center; }
+    .hero-stat .n { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:var(--gold); line-height:1; }
+    .hero-stat .l { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-top:0.2rem; }
+    .hero-right { display:flex; flex-direction:column; gap:1rem; }
+    .hero-tip-preview { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .tip-preview-head { background:var(--card2); padding:0.7rem 1.2rem; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); }
+    .tip-preview-head span { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--gold); letter-spacing:0.1em; }
+
+    /* MARQUEE */
+    .leagues-bar { background:var(--card); border-top:1px solid var(--border); border-bottom:1px solid var(--border); overflow:hidden; padding:0.7rem 0; white-space:nowrap; }
+    .marquee-track { display:inline-flex; gap:2.5rem; animation:marquee 22s linear infinite; }
+    .marquee-track span { font-size:0.82rem; color:var(--muted); }
+    .marquee-track span b { color:var(--gold-pale); }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* SECTIONS */
+    .section { padding:4rem 1.5rem; }
+    .section-inner { max-width:1120px; margin:0 auto; }
+    .section-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(1.8rem,3.5vw,2.8rem); letter-spacing:0.03em; line-height:1; margin-bottom:0.5rem; }
+    .section-sub { color:var(--muted); font-size:0.9rem; max-width:480px; margin-bottom:2rem; line-height:1.65; }
+
+    /* CARDS */
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+
+    /* TIP CARD */
+    .tip-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:1.4rem; position:relative; border-top:2px solid var(--gold-dim); }
+    .tip-card:hover { border-color:var(--gold-dim); }
+    .pick-pill { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.78rem; font-weight:700; color:var(--gold); background:rgba(201,168,76,0.1); border:1px solid var(--gold-dim); padding:0.2rem 0.6rem; border-radius:4px; }
+    .badge { display:inline-flex; align-items:center; gap:0.3rem; padding:0.22rem 0.6rem; border-radius:4px; font-size:0.72rem; font-weight:600; }
+    .badge-win { background:rgba(76,175,80,0.15); color:var(--win); }
+    .badge-loss { background:rgba(224,82,82,0.12); color:var(--loss); }
+    .badge-pending { background:rgba(201,168,76,0.12); color:var(--gold); }
+    .badge-vip { background:rgba(201,168,76,0.1); color:var(--gold); border:1px solid var(--gold-dim); }
+    .conf-wrap { display:flex; align-items:center; gap:0.5rem; }
+    .conf-track { flex:1; height:4px; background:var(--border2); border-radius:2px; overflow:hidden; }
+    .conf-fill { height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); border-radius:2px; }
+    .conf-label { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--gold); min-width:30px; }
+    .lock-blur { filter:blur(5px); pointer-events:none; user-select:none; }
+    .lock-overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(8,8,8,0.55); backdrop-filter:blur(2px); border-radius:inherit; gap:0.6rem; }
+    .lock-icon { font-size:1.5rem; }
+    .lock-msg { font-size:0.8rem; color:var(--gold); font-weight:600; }
+
+    /* TIPS GRID */
+    .tips-cols { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+    /* FEATURES */
+    .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1.2rem; }
+    .feature-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.5rem; transition:border-color 0.2s; }
+    .feature-card:hover { border-color:var(--gold-dim); }
+    .feature-icon { font-size:1.8rem; margin-bottom:0.8rem; }
+    .feature-title { font-weight:700; font-size:0.95rem; margin-bottom:0.4rem; }
+    .feature-desc { font-size:0.82rem; color:var(--muted); line-height:1.6; }
+
+    /* PHOTO STRIP */
+    .photo-strip { display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px; border-radius:12px; overflow:hidden; height:280px; }
+    .photo-strip img { width:100%; height:100%; object-fit:cover; }
+
+    /* PACKAGES */
+    .pkg-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; }
+    .pkg-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.8rem 1.5rem; position:relative; transition:transform 0.18s,border-color 0.18s; }
+    .pkg-card:hover { transform:translateY(-3px); }
+    .pkg-card.featured { border-color:var(--gold); }
+    .pkg-card.featured::before { content:'BEST VALUE'; position:absolute; top:-1px; left:50%; transform:translateX(-50%); background:var(--gold); color:#000; font-size:0.58rem; font-weight:800; letter-spacing:0.14em; padding:0.2rem 0.8rem; border-radius:0 0 4px 4px; }
+    .pkg-name { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:0.05em; margin-bottom:0.2rem; }
+    .pkg-price { font-family:'JetBrains Mono',monospace; font-size:2rem; font-weight:700; color:var(--gold); line-height:1; }
+    .pkg-price sub { font-size:0.85rem; color:var(--muted); font-weight:400; vertical-align:middle; }
+    .pkg-period { font-size:0.73rem; color:var(--muted); margin-bottom:1.4rem; }
+    .pkg-features { margin-bottom:1.6rem; list-style:none; }
+    .pkg-features li { font-size:0.83rem; color:var(--muted2); padding:0.38rem 0; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:0.45rem; }
+    .pkg-features li:last-child { border-bottom:none; }
+    .pkg-features li::before { content:'✓'; color:var(--gold); font-weight:800; font-size:0.75rem; flex-shrink:0; }
+
+    /* TESTIMONIALS */
+    .testimonials-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
+    .testimonial { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.4rem; }
+    .testimonial-stars { color:var(--gold); font-size:0.85rem; margin-bottom:0.6rem; }
+    .testimonial-text { font-size:0.85rem; color:var(--muted2); line-height:1.6; margin-bottom:0.8rem; font-style:italic; }
+    .testimonial-author { font-size:0.78rem; font-weight:700; }
+    .testimonial-location { font-size:0.72rem; color:var(--muted); }
+
+    /* FOOTER */
+    .footer { border-top:1px solid var(--border); padding:3rem 1.5rem 2rem; }
+    .footer-inner { max-width:1120px; margin:0 auto; display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; }
+    .footer-brand p { font-size:0.82rem; color:var(--muted); margin-top:0.8rem; line-height:1.7; max-width:240px; }
+    .footer-col h4 { font-size:0.78rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:1rem; font-family:'JetBrains Mono',monospace; }
+    .footer-col a { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:0.5rem; transition:color 0.15s; }
+    .footer-col a:hover { color:var(--gold); }
+    .footer-bottom { max-width:1120px; margin:2rem auto 0; padding-top:1.5rem; border-top:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; }
+    .footer-bottom p { font-size:0.75rem; color:var(--muted); }
+
+    /* MINI STATS */
+    .mini-stat { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:1rem; text-align:center; }
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      .hero-content { grid-template-columns:1fr; gap:2rem; padding:2.5rem 1rem; }
+      .hero { min-height:auto; }
+      .tips-cols { grid-template-columns:1fr; }
+      .photo-strip { height:180px; grid-template-columns:1fr; }
+      .photo-strip img:not(:first-child) { display:none; }
+      .pkg-grid { grid-template-columns:1fr; }
+      .footer-inner { grid-template-columns:1fr 1fr; gap:2rem; }
+      .nav-links,.nav-cta { display:none; }
+      .hamburger { display:flex; }
+      .section { padding:2.5rem 1rem; }
+    }
+    @media(max-width:480px){
+      .footer-inner { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="badge-icon" id="navBadge"></div>
+    <span class="nav-logo-text">Sheriff<span>Tips</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="tips.html">Today's Tips</a>
+    <a href="free.html">Free Tips</a>
+    <a href="history.html">History</a>
+    <a href="calendar.html">Calendar</a>
+    <a href="subscribe.html">Subscribe</a>
+  </div>
+  <a href="subscribe.html" class="btn btn-gold btn-sm nav-cta">Get Access</a>
+  <button class="hamburger" id="hamburgerBtn">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="active">Home</a>
+  <a href="tips.html">Today's Tips</a>
+  <a href="free.html">Free Tips</a>
+  <a href="history.html">History</a>
+  <a href="calendar.html">Calendar</a>
+  <a href="subscribe.html">Subscribe</a>
+  <a href="subscribe.html" class="btn btn-gold" style="margin-top:0.5rem;text-align:center;">Get Access →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <img src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1600&q=80" alt="Stadium" class="hero-bg"/>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div>
+      <p class="hero-eyebrow">Kenya's Most Certified Predictions</p>
+      <h1>The Sheriff<span class="gold">Always</span><span class="gold">Delivers.</span></h1>
+      <p class="hero-sub">Daily football predictions backed by data analysis and deep match insight. Delivered straight to your WhatsApp before kickoff.</p>
+      <div class="hero-btns">
+        <a href="subscribe.html" class="btn btn-gold">Get Access Now</a>
+        <a href="tips.html" class="btn btn-outline">Today's Tips</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="n" id="statWR">83%</div><div class="l">Win Rate</div></div>
+        <div class="hero-stat"><div class="n" id="statSubs">4.2K+</div><div class="l">Subscribers</div></div>
+        <div class="hero-stat"><div class="n">Daily</div><div class="l">Updates</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-tip-preview">
+        <div class="tip-preview-head">
+          <span>🔴 TODAY'S FEATURED TIP</span>
+          <span id="heroDate"></span>
+        </div>
+        <div style="padding:1.2rem;" id="heroTipBody">
+          <p style="color:var(--muted);font-size:0.85rem;">Loading...</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;" id="miniStats"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="leagues-bar">
+  <div class="marquee-track">
+    <span>🏴󠁧󠁢󠁥󠁮󠁧󠁿 <b>Premier League</b></span>
+    <span>🇪🇸 <b>La Liga</b></span>
+    <span>🇩🇪 <b>Bundesliga</b></span>
+    <span>🇮🇹 <b>Serie A</b></span>
+    <span>🇫🇷 <b>Ligue 1</b></span>
+    <span>🏆 <b>Champions League</b></span>
+    <span>🌍 <b>AFCON</b></span>
+    <span>🇰🇪 <b>KPL</b></span>
+    <span>🇺🇸 <b>MLS</b></span>
+    <span>🏴󠁧󠁢󠁥󠁮󠁧󠁿 <b>Premier League</b></span>
+    <span>🇪🇸 <b>La Liga</b></span>
+    <span>🇩🇪 <b>Bundesliga</b></span>
+    <span>🇮🇹 <b>Serie A</b></span>
+    <span>🇫🇷 <b>Ligue 1</b></span>
+    <span>🏆 <b>Champions League</b></span>
+    <span>🌍 <b>AFCON</b></span>
+    <span>🇰🇪 <b>KPL</b></span>
+    <span>🇺🇸 <b>MLS</b></span>
+  </div>
+</div>
+
+<!-- TODAY'S TIPS PREVIEW -->
+<section class="section" style="border-top:1px solid var(--border);">
+  <div class="section-inner">
+    <p class="eyebrow">// Today's Predictions</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.8rem;">
+      <h2 class="section-title" style="margin-bottom:0;">Today's Tips</h2>
+      <a href="tips.html" class="btn btn-outline btn-sm">View All Tips →</a>
+    </div>
+    <div class="tips-cols" id="homeTipsGrid">
+      <p style="color:var(--muted);">Loading tips...</p>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO STRIP -->
+<section class="section" style="padding-top:0;">
+  <div class="section-inner">
+    <div class="photo-strip">
+      <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800&q=80" alt="Football match"/>
+      <img src="https://images.unsplash.com/photo-1553778263-73a83bab9b0c?w=400&q=80" alt="Crowd"/>
+      <img src="https://images.unsplash.com/photo-1518604964985-7a82dce17da3?w=400&q=80" alt="Goal"/>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="border-top:1px solid var(--border);background:#0d0d0d;">
+  <div class="section-inner">
+    <p class="eyebrow">// Why SheriffTips</p>
+    <h2 class="section-title">The Sheriff Difference</h2>
+    <p class="section-sub">We don't guess. We analyse.</p>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">📊</div><div class="feature-title">Data-Driven Picks</div><div class="feature-desc">Every tip is backed by form analysis, head-to-head stats, team news, and odds movement tracking.</div></div>
+      <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">WhatsApp Delivery</div><div class="feature-desc">Tips land in your WhatsApp minutes after you subscribe — no app, no login, no hassle.</div></div>
+      <div class="feature-card"><div class="feature-icon">📅</div><div class="feature-title">Full History</div><div class="feature-desc">Browse every tip we've ever posted. Full record, full transparency — no deleted losses.</div></div>
+      <div class="feature-card"><div class="feature-icon">🎯</div><div class="feature-title">Jackpot Specials</div><div class="feature-desc">Dedicated MidWeek and Mega Jackpot analysis for SportPesa, Betika, and Mozzart jackpots.</div></div>
+      <div class="feature-card"><div class="feature-icon">🆓</div><div class="feature-title">Daily Free Tip</div><div class="feature-desc">Every day we release at least one free tip — no payment required. Taste the Sheriff's quality.</div></div>
+      <div class="feature-card"><div class="feature-icon">🔒</div><div class="feature-title">Instant Activation</div><div class="feature-desc">Pay via M-Pesa, send your confirmation on WhatsApp — activated within minutes.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PACKAGES -->
+<section class="section" style="border-top:1px solid var(--border);">
+  <div class="section-inner">
+    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:3rem;align-items:center;">
+      <div>
+        <p class="eyebrow">// Packages</p>
+        <h2 class="section-title">Pick Your Plan</h2>
+        <p class="section-sub">All packages delivered via WhatsApp. Pay M-Pesa, get tips instantly.</p>
+        <a href="subscribe.html" class="btn btn-gold">See All Packages</a>
+      </div>
+      <div class="pkg-grid">
+        <div class="pkg-card featured">
+          <div class="pkg-name">Super MultiBet</div>
+          <div class="pkg-price">KES 200<sub>/week</sub></div>
+          <div class="pkg-period">7-day access</div>
+          <ul class="pkg-features"><li>All daily tips</li><li>MultiBet selections</li><li>Jackpot tips</li><li>WhatsApp delivery</li></ul>
+          <a href="subscribe.html" class="btn btn-gold" style="width:100%;display:block;text-align:center;">Subscribe</a>
+        </div>
+        <div class="pkg-card">
+          <div class="pkg-name">Mega Jackpot</div>
+          <div class="pkg-price">KES 300<sub>/jackpot</sub></div>
+          <div class="pkg-period">Weekend special</div>
+          <ul class="pkg-features"><li>All 17 jackpot games</li><li>Deep analysis</li><li>Bonus doubles</li><li>VIP group access</li></ul>
+          <a href="subscribe.html" class="btn btn-outline" style="width:100%;display:block;text-align:center;">Subscribe</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" style="border-top:1px solid var(--border);background:#0d0d0d;">
+  <div class="section-inner">
+    <p class="eyebrow">// From Our Subscribers</p>
+    <h2 class="section-title">What People Say</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial"><div class="testimonial-stars">★★★★★</div><p class="testimonial-text">"Nimeamini Sheriff. 5 weeks in a row nimepata pesa. Daily tip inatosha kweli."</p><div class="testimonial-author">James M.</div><div class="testimonial-location">Nairobi, Kenya</div></div>
+      <div class="testimonial"><div class="testimonial-stars">★★★★★</div><p class="testimonial-text">"Jackpot ya MidWeek ilikuwa 13/15 correct. Impressive analysis, worth every shilling."</p><div class="testimonial-author">Brian K.</div><div class="testimonial-location">Mombasa, Kenya</div></div>
+      <div class="testimonial"><div class="testimonial-stars">★★★★☆</div><p class="testimonial-text">"Tips zinafika mapema kabla ya mechi. WhatsApp delivery ni rahisi sana. Sheriff ana accuracy."</p><div class="testimonial-author">Faith W.</div><div class="testimonial-location">Kisumu, Kenya</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section" style="border-top:1px solid var(--border);text-align:center;">
+  <div class="section-inner" style="max-width:600px;">
+    <div style="width:60px;height:60px;margin:0 auto 1.5rem;" id="ctaBadge"></div>
+    <h2 class="section-title">Ready to Start Winning?</h2>
+    <p class="section-sub" style="text-align:center;margin-left:auto;margin-right:auto;">Join 4,200+ Kenyans already cashing out with SheriffTips.</p>
+    <div style="display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;">
+      <a href="subscribe.html" class="btn btn-gold">Subscribe via M-Pesa</a>
+      <a href="free.html" class="btn btn-outline">Try Free Tips First</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+        <div style="width:30px;height:30px;" id="footerBadge"></div>
+        <span style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:0.06em;">Sheriff<span style="color:var(--gold)">Tips</span></span>
+      </div>
+      <p>Kenya's most accurate football predictions platform. Daily tips, jackpot analysis, and verified results.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigation</h4>
+      <a href="index.html">Home</a><a href="tips.html">Today's Tips</a><a href="free.html">Free Tips</a><a href="history.html">History</a><a href="calendar.html">Calendar</a>
+    </div>
+    <div class="footer-col">
+      <h4>Subscribe</h4>
+      <a href="subscribe.html">Daily – KES 50</a><a href="subscribe.html">Weekly – KES 200</a><a href="subscribe.html">Jackpot – KES 300</a><a href="subscribe.html">MidWeek – KES 150</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="#" id="footerWA">📲 WhatsApp Us</a><a href="#">Terms & Conditions</a><a href="#">Responsible Gambling</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 SheriffTips · Hosted on sokastar.com</p>
+    <p>Betting involves risk. Play responsibly. 18+ only.</p>
+  </div>
+</footer>
+
+<!-- Supabase CDN (must load before app.js) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script>
+// ── INDEX PAGE SCRIPT ──
+// Delegates all data to app.js (Supabase-powered DB)
+
+// render() is called by DB.sync() in app.js when live Supabase data arrives
+function render() { renderIndex(); }
+
+function renderIndex() {
+  const TODAY = todayStr();
+
+  // Badges (use SHERIFF_BADGE_SVG from app.js)
+  ['navBadge','ctaBadge','footerBadge'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = SHERIFF_BADGE_SVG;
+  });
+
+  // Settings
+  const s = DB.getSettings();
+  const wrEl  = document.getElementById('statWR');
+  const subEl = document.getElementById('statSubs');
+  const waEl  = document.getElementById('footerWA');
+  if (wrEl)  wrEl.textContent  = s.winRate || '83%';
+  if (subEl) subEl.textContent = s.totalSubscribers || '4.2K+';
+  if (waEl)  waEl.href = 'https://wa.me/' + (s.whatsapp || '254XXXXXXXXX');
+
+  // Hero date
+  const hdEl = document.getElementById('heroDate');
+  if (hdEl) hdEl.textContent = formatDate(TODAY);
+
+  // Today's tips (handle both snake_case from Supabase and camelCase from cache)
+  const allTips   = DB.getTips();
+  const todayTips = allTips.filter(t => t.date === TODAY);
+  const freeTip   = todayTips.find(t => t.is_free || t.isFree) || null;
+
+  // Hero tip body
+  const heroBody = document.getElementById('heroTipBody');
+  if (heroBody) {
+    if (freeTip) {
+      const flag = freeTip.league_flag || freeTip.leagueFlag || '⚽';
+      heroBody.innerHTML = `
+        <div style="font-size:0.7rem;color:var(--gold);font-family:'JetBrains Mono',monospace;margin-bottom:0.5rem;">${flag} ${freeTip.league}</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;margin-bottom:0.7rem;">${freeTip.home} <span style="color:var(--gold)">VS</span> ${freeTip.away}</div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+          <span class="pick-pill">${freeTip.pick}</span>
+          <span style="background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.55rem;font-size:0.72rem;font-family:'JetBrains Mono',monospace;">@${freeTip.odds}</span>
+        </div>
+        <div class="conf-wrap" style="margin-bottom:0.8rem;">
+          <div class="conf-track"><div class="conf-fill" style="width:${freeTip.confidence}%"></div></div>
+          <span class="conf-label">${freeTip.confidence}%</span>
+        </div>
+        ${resultBadge(freeTip.result)}
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:0.7rem;">${freeTip.analysis || ''}</p>`;
+    } else {
+      heroBody.innerHTML = `<p style="color:var(--muted);font-size:0.85rem;">No tips posted yet today. Check back soon.</p>`;
+    }
+  }
+
+  // Mini stats (calculated from all tips)
+  const won     = allTips.filter(t => t.result === 'win').length;
+  const settled = allTips.filter(t => t.result !== 'pending').length;
+  const wr      = settled ? Math.round(won / settled * 100) : 0;
+  const msEl    = document.getElementById('miniStats');
+  if (msEl) msEl.innerHTML = `
+    <div class="mini-stat">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--win);">${won}/${settled}</div>
+      <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Tips Won</div>
+    </div>
+    <div class="mini-stat">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--gold);">${wr}%</div>
+      <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">Accuracy</div>
+    </div>`;
+
+  // Home tips grid (first 4 from today, use tipCard from app.js)
+  const gridEl = document.getElementById('homeTipsGrid');
+  if (gridEl) {
+    const tips4 = todayTips.slice(0, 4);
+    gridEl.innerHTML = tips4.length
+      ? tips4.map(t => tipCard(t)).join('')
+      : `<p style="color:var(--muted);grid-column:1/-1;">No tips posted today yet. Check <a href="history.html" style="color:var(--gold);">history</a> for past tips.</p>`;
+  }
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', function () {
+  DB.init();
+
+  // Hamburger nav toggle
+  const hb = document.getElementById('hamburgerBtn');
+  const mm = document.getElementById('mobileMenu');
+  if (hb && mm) hb.addEventListener('click', () => mm.classList.toggle('open'));
+
+  // Render immediately from cache (instant display)
+  renderIndex();
+
+  // Then sync live data from Supabase (will call render() when complete)
+  DB.sync();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calendar – SheriffTips</title>
+  <link rel="stylesheet" href="css/style.css"/>
+
+  <style>
+    .page-hero {
+      position: relative; padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border); overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1541252260730-0412e8e2108e?w=1400&q=70') center/cover no-repeat;
+      opacity: 0.08; z-index: 0;
+    }
+    .page-hero-content { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
+
+    .cal-layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .cal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: sticky;
+      top: calc(var(--nav-h) + 1rem);
+    }
+
+    .cal-header {
+      background: var(--card2);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cal-month-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+    }
+    .cal-nav-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text);
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: border-color 0.15s;
+    }
+    .cal-nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .cal-body { padding: 1rem; }
+
+    .cal-legend {
+      display: flex; gap: 1.2rem; margin-top: 1rem;
+      padding-top: 1rem; border-top: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--muted);
+    }
+    .cal-legend span { display: flex; align-items: center; gap: 0.3rem; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    .selected-date-panel { }
+    .selected-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem; letter-spacing: 0.04em;
+      color: var(--gold); margin-bottom: 1rem;
+    }
+    .selected-tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0.9rem;
+    }
+    .no-selection {
+      text-align: center; padding: 3rem 1rem;
+      color: var(--muted);
+    }
+    .no-selection .icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+
+    /* Win rate heatmap on calendar */
+    .cal-day.all-won { background: rgba(76,175,80,0.12); border-color: rgba(76,175,80,0.3); }
+    .cal-day.some-won { background: rgba(201,168,76,0.08); border-color: rgba(201,168,76,0.2); }
+    .cal-day.all-lost { background: rgba(224,82,82,0.08); border-color: rgba(224,82,82,0.2); }
+
+    @media (max-width: 768px) {
+      .cal-layout { grid-template-columns: 1fr; }
+      .cal-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+<div id="navContainer"></div>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="page-hero-content">
+    <p class="eyebrow">// Browse by Date</p>
+    <h1 class="section-title" style="font-size:clamp(2rem,5vw,3.5rem);">Tips Calendar</h1>
+    <p style="color:var(--muted);font-size:0.9rem;max-width:480px;">Click any date to view the predictions posted on that day. Green dates had winning tips.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="cal-layout">
+
+      <!-- CALENDAR -->
+      <div>
+        <div class="cal-card">
+          <div class="cal-header">
+            <button class="cal-nav-btn" id="prevMonthBtn">‹</button>
+            <span class="cal-month-label" id="calMonthLabel"></span>
+            <button class="cal-nav-btn" id="nextMonthBtn">›</button>
+          </div>
+          <div class="cal-body">
+            <div class="cal-grid" id="calDayNames"></div>
+            <div class="cal-grid" id="calDays" style="margin-top:0.5rem;gap:5px;"></div>
+            <div class="cal-legend">
+              <span><i class="dot" style="background:var(--gold);"></i> Has tips</span>
+              <span><i class="dot" style="background:var(--win);"></i> All won</span>
+              <span><i class="dot" style="background:var(--loss);"></i> Had losses</span>
+              <span><i class="dot" style="background:var(--gold);opacity:0.5;border:1px solid var(--gold);"></i> Today</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly stats -->
+        <div style="margin-top:1.2rem;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;" id="monthStats"></div>
+      </div>
+
+      <!-- SELECTED DATE PANEL -->
+      <div class="selected-date-panel" id="selectedPanel">
+        <div class="no-selection">
+          <div class="icon">📅</div>
+          <p>Click a date on the calendar to view tips for that day.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script>
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let calYear, calMonth, selectedDate = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  DB.init();
+  document.head.insertAdjacentHTML('beforeend', badgeIconStyle);
+  document.getElementById('navContainer').innerHTML = buildNav('calendar.html');
+  document.getElementById('footerContainer').innerHTML = buildFooter();
+  initNav();
+
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+
+  // Day name headers
+  document.getElementById('calDayNames').innerHTML =
+    DAY_NAMES.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+  document.getElementById('prevMonthBtn').addEventListener('click', () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCal();
+  });
+  document.getElementById('nextMonthBtn').addEventListener('click', () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCal();
+  });
+
+  renderCal();
+
+  // Auto-select today if it has tips
+  const todayTips = DB.getTodayTips();
+  if (todayTips.length) {
+    selectDate(todayStr());
+  }
+
+  // Sync live data from Supabase
+  DB.sync();
+});
+
+// Global render hook called by DB.sync()
+function render() {
+  renderCal();
+  if (selectedDate) {
+    selectDate(selectedDate);
+  }
+}
+
+function renderCal() {
+  const year = calYear, month = calMonth;
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonthLabel').textContent = `${monthNames[month]} ${year}`;
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const today = todayStr();
+  const datesWithTips = DB.getDatesWithTips();
+  const allTips = DB.getTips();
+
+  // Build day cells
+  let cells = '';
+  // Empty leading cells
+  for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day empty"></div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hasTips = datesWithTips.includes(ds);
+    const dayTips = allTips.filter(t => t.date === ds);
+    const settled = dayTips.filter(t => t.result !== 'pending');
+    const allWon = settled.length && settled.every(t => t.result === 'win');
+    const anyLoss = settled.some(t => t.result === 'loss');
+
+    let cls = 'cal-day';
+    if (ds === today) cls += ' today';
+    if (hasTips) cls += ' has-tips';
+    if (allWon) cls += ' all-won';
+    else if (anyLoss) cls += ' all-lost';
+    else if (hasTips) cls += ' some-won';
+    if (ds === selectedDate) cls += ' selected';
+
+    cells += `<div class="${cls}" onclick="selectDate('${ds}')">${d}</div>`;
+  }
+
+  document.getElementById('calDays').innerHTML = cells;
+
+  // Monthly stats
+  const monthStr = `${year}-${String(month+1).padStart(2,'0')}`;
+  const monthTips = allTips.filter(t => t.date.startsWith(monthStr));
+  const mWon = monthTips.filter(t=>t.result==='win').length;
+  const mLost = monthTips.filter(t=>t.result==='loss').length;
+  const mSettled = mWon + mLost;
+  const mWR = mSettled ? Math.round(mWon/mSettled*100) : 0;
+
+  document.getElementById('monthStats').innerHTML = `
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--gold);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem;">${monthNames[month]} ${year} Stats</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem;text-align:center;">
+      <div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--text);">${monthTips.length}</div><div style="font-size:0.65rem;color:var(--muted);">TIPS</div></div>
+      <div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--win);">${mWon}</div><div style="font-size:0.65rem;color:var(--muted);">WON</div></div>
+      <div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--loss);">${mLost}</div><div style="font-size:0.65rem;color:var(--muted);">LOST</div></div>
+      <div><div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold);">${mWR}%</div><div style="font-size:0.65rem;color:var(--muted);">RATE</div></div>
+    </div>
+  `;
+}
+
+function selectDate(ds) {
+  selectedDate = ds;
+  renderCal();
+
+  const tips = DB.getTipsByDate(ds);
+  const panel = document.getElementById('selectedPanel');
+
+  if (!tips.length) {
+    panel.innerHTML = `
+      <div class="no-selection">
+        <div class="icon">📭</div>
+        <p>No tips were posted on ${formatDate(ds)}.</p>
+        <a href="history.html" class="btn btn-outline btn-sm" style="margin-top:1rem;">Browse All History</a>
+      </div>`;
+    return;
+  }
+
+  const won = tips.filter(t=>t.result==='win').length;
+  const lost = tips.filter(t=>t.result==='loss').length;
+  const pending = tips.filter(t=>t.result==='pending').length;
+
+  panel.innerHTML = `
+    <div class="selected-label">${isToday(ds) ? '📅 Today — ' : ''}${formatDate(ds)}</div>
+    <div class="stats-row" style="margin-bottom:1.2rem;">
+      <div class="stat-box"><div class="num">${tips.length}</div><div class="lbl">Tips</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--win)">${won}</div><div class="lbl">Won</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--loss)">${lost}</div><div class="lbl">Lost</div></div>
+      <div class="stat-box"><div class="num" style="color:var(--gold)">${pending}</div><div class="lbl">Pending</div></div>
+    </div>
+    <div class="selected-tips-grid">
+      ${tips.map(t => tipCard(t, true)).join('')}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

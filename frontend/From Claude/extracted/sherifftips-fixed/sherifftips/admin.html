@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin – SheriffTips</title>
+  <link rel="stylesheet" href="css/style.css"/>
+
+  <style>
+    body { background: #060606; }
+
+    .admin-nav {
+      background: #0a0a0a;
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .admin-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--gold); letter-spacing: 0.06em; }
+    .admin-badge { background: rgba(201,168,76,0.15); color: var(--gold); font-size: 0.62rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 3px; letter-spacing: 0.1em; }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 56px);
+    }
+
+    .admin-sidebar {
+      background: #0d0d0d;
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+    }
+    .sidebar-label { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em; font-family: 'JetBrains Mono', monospace; padding: 0 1.2rem; margin-bottom: 0.5rem; }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.65rem 1.2rem;
+      font-size: 0.85rem; color: var(--muted2);
+      cursor: pointer; border: none; background: none;
+      width: 100%; text-align: left;
+      transition: all 0.15s; border-left: 2px solid transparent;
+    }
+    .sidebar-link:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .sidebar-link.active { color: var(--gold); background: rgba(201,168,76,0.06); border-left-color: var(--gold); }
+
+    .admin-main { padding: 2rem; overflow-y: auto; }
+
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+
+    .admin-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 0.04em; margin-bottom: 1.5rem; }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 1.2rem; color: var(--muted2); display: flex; align-items: center; gap: 0.5rem; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    .toggle-wrap { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.3rem; }
+    .toggle { position: relative; width: 40px; height: 22px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--border2);
+      border-radius: 22px; cursor: pointer; transition: 0.2s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute;
+      width: 16px; height: 16px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--gold); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    /* Manage tips table */
+    .manage-tip-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      transition: background 0.15s;
+    }
+    .manage-tip-row:hover { background: rgba(255,255,255,0.02); }
+    .manage-tip-row:last-child { border-bottom: none; }
+
+    .result-select {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text);
+      font-size: 0.78rem;
+      padding: 0.3rem 0.5rem;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .del-btn {
+      background: rgba(224,82,82,0.1);
+      border: 1px solid rgba(224,82,82,0.3);
+      color: var(--loss);
+      border-radius: 4px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .del-btn:hover { background: rgba(224,82,82,0.2); }
+
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .dash-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem;
+    }
+    .dash-stat .num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; line-height: 1; }
+    .dash-stat .lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.2rem; }
+
+    @media (max-width: 640px) {
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-sidebar { display: none; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ADMIN NAV -->
+<nav class="admin-nav">
+  <a href="index.html" style="display:flex;align-items:center;gap:0.5rem;text-decoration:none;">
+    <div style="width:28px;height:28px;" id="adminBadge"></div>
+    <span class="admin-logo">SheriffTips</span>
+  </a>
+  <span class="admin-badge">ADMIN</span>
+  <a href="index.html" class="btn btn-ghost btn-sm" style="margin-left:auto;">← View Site</a>
+</nav>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-label" style="margin-bottom:1rem;">Menu</div>
+    <button class="sidebar-link active" onclick="switchPanel('dashboard')">📊 Dashboard</button>
+    <button class="sidebar-link" onclick="switchPanel('addTip')">➕ Post Tip</button>
+    <button class="sidebar-link" onclick="switchPanel('manageTips')">📋 Manage Tips</button>
+    <button class="sidebar-link" onclick="switchPanel('settings')">⚙️ Settings</button>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-panel active" id="panel-dashboard">
+      <div class="admin-title">Dashboard</div>
+
+      <div class="dashboard-grid" id="dashStats"></div>
+
+      <div class="form-card">
+        <h3>📅 Today's Tips <span id="todayCount" style="font-size:0.75rem;color:var(--gold);background:rgba(201,168,76,0.1);padding:0.1rem 0.5rem;border-radius:3px;"></span></h3>
+        <div id="dashTodayTips"></div>
+      </div>
+
+      <div class="form-card">
+        <h3>📈 Recent Activity</h3>
+        <div id="recentActivity"></div>
+      </div>
+    </div>
+
+    <!-- ADD TIP -->
+    <div class="admin-panel" id="panel-addTip">
+      <div class="admin-title">Post a Tip</div>
+
+      <div class="form-card">
+        <h3>📝 Match Details</h3>
+        <div class="form-row" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-input" id="tipDate"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kick-off Time (EAT)</label>
+            <input type="time" class="form-input" id="tipTime"/>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label">Home Team</label>
+            <input type="text" class="form-input" id="tipHome" placeholder="e.g. Arsenal"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Away Team</label>
+            <input type="text" class="form-input" id="tipAway" placeholder="e.g. Chelsea"/>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label">League</label>
+            <input type="text" class="form-input" id="tipLeague" placeholder="e.g. Premier League"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">League Flag (emoji)</label>
+            <input type="text" class="form-input" id="tipFlag" placeholder="🏴󠁧󠁢󠁥󠁮󠁧󠁿" maxlength="8"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h3>🎯 Prediction</h3>
+        <div class="form-row" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label">Our Pick</label>
+            <input type="text" class="form-input" id="tipPick" placeholder="e.g. Arsenal Win, BTTS, Over 2.5"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Market</label>
+            <select class="form-select" id="tipMarket">
+              <option>1X2</option>
+              <option>BTTS</option>
+              <option>Goals</option>
+              <option>Asian</option>
+              <option>HT/FT</option>
+              <option>Corners</option>
+              <option>Cards</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-3" style="margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label">Odds</label>
+            <input type="number" class="form-input" id="tipOdds" placeholder="1.85" step="0.01" min="1"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confidence (%)</label>
+            <input type="number" class="form-input" id="tipConf" placeholder="75" min="1" max="99"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Result</label>
+            <select class="form-select" id="tipResult">
+              <option value="pending">Pending</option>
+              <option value="win">Won</option>
+              <option value="loss">Lost</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label class="form-label">Score (if result known)</label>
+          <input type="text" class="form-input" id="tipScore" placeholder="e.g. 2-1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Analysis / Reasoning</label>
+          <textarea class="form-textarea" id="tipAnalysis" placeholder="Brief analysis to show on the site..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h3>🔧 Options</h3>
+        <div style="display:flex;gap:2.5rem;flex-wrap:wrap;">
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="tipIsFree"/><span class="toggle-slider"></span></label>
+            <span style="font-size:0.88rem;">Free tip (visible to all)</span>
+          </div>
+          <div class="toggle-wrap">
+            <label class="toggle"><input type="checkbox" id="tipIsJackpot"/><span class="toggle-slider"></span></label>
+            <span style="font-size:0.88rem;">Jackpot tip</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-gold" onclick="submitTip()" style="min-width:200px;">✓ Post Tip</button>
+    </div>
+
+    <!-- MANAGE TIPS -->
+    <div class="admin-panel" id="panel-manageTips">
+      <div class="admin-title">Manage Tips</div>
+
+      <div style="display:flex;gap:0.8rem;margin-bottom:1.2rem;flex-wrap:wrap;">
+        <input type="date" class="form-input" id="manageDate" style="max-width:200px;"/>
+        <button class="btn btn-ghost btn-sm" onclick="loadManageTips()">Filter</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('manageDate').value='';loadManageTips()">All</button>
+      </div>
+
+      <div class="form-card" style="padding:0;">
+        <div id="manageTipsList"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-panel" id="panel-settings">
+      <div class="admin-title">Settings</div>
+      <div class="form-card">
+        <h3>💳 Payment Details</h3>
+        <div class="form-group">
+          <label class="form-label">M-Pesa Till Number</label>
+          <input type="text" class="form-input" id="sTill" placeholder="e.g. 6884892"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">WhatsApp Number (with country code)</label>
+          <input type="text" class="form-input" id="sWhatsapp" placeholder="e.g. 254712345678"/>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3>📊 Display Stats</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Win Rate (display)</label>
+            <input type="text" class="form-input" id="sWinRate" placeholder="e.g. 83%"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Subscribers (display)</label>
+            <input type="text" class="form-input" id="sSubs" placeholder="e.g. 4.2K+"/>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="saveSettings()">Save Settings</button>
+    </div>
+
+  </main>
+</div>
+
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // PIN guard — redirect to index if wrong PIN
+  if (!adminGuard()) return;
+
+  DB.init();
+  document.head.insertAdjacentHTML('beforeend', badgeIconStyle);
+  // Badge
+  document.getElementById('adminBadge').innerHTML = SHERIFF_BADGE_SVG;
+
+  // Default date to today
+  document.getElementById('tipDate').value = todayStr();
+
+  loadDashboard();
+  loadSettings();
+  loadManageTips();
+});
+
+function switchPanel(name) {
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function loadDashboard() {
+  const all = DB.getTips();
+  const today = DB.getTodayTips();
+  const won = all.filter(t=>t.result==='win').length;
+  const settled = all.filter(t=>t.result!=='pending').length;
+  const wr = settled ? Math.round(won/settled*100) : 0;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="dash-stat"><div class="num">${all.length}</div><div class="lbl">Total Tips</div></div>
+    <div class="dash-stat"><div class="num" style="color:var(--win)">${won}</div><div class="lbl">Won</div></div>
+    <div class="dash-stat"><div class="num" style="color:var(--loss)">${all.filter(t=>t.result==='loss').length}</div><div class="lbl">Lost</div></div>
+    <div class="dash-stat"><div class="num" style="color:var(--gold)">${all.filter(t=>t.result==='pending').length}</div><div class="lbl">Pending</div></div>
+    <div class="dash-stat"><div class="num">${wr}%</div><div class="lbl">Win Rate</div></div>
+  `;
+
+  document.getElementById('todayCount').textContent = today.length + ' tips';
+  document.getElementById('dashTodayTips').innerHTML = today.length
+    ? today.map(t => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+        <div>
+          <span style="font-weight:600;">${t.home} vs ${t.away}</span>
+          <span style="color:var(--muted);font-size:0.78rem;margin-left:0.5rem;">${t.leagueFlag} ${t.league}</span>
+        </div>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <span class="pick-pill" style="font-size:0.72rem;">${t.pick}</span>
+          ${resultBadge(t.result)}
+        </div>
+      </div>`).join('')
+    : `<p style="color:var(--muted);font-size:0.85rem;">No tips posted today yet. <button onclick="switchPanel('addTip')" class="btn btn-gold btn-sm" style="margin-left:0.5rem;">Post Now</button></p>`;
+
+  document.getElementById('recentActivity').innerHTML = DB.getTips().slice(0,8).map(t => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0;border-bottom:1px solid var(--border);font-size:0.82rem;">
+      <div>
+        <span style="color:var(--muted2);">${formatDate(t.date)}</span>
+        <span style="margin:0 0.4rem;color:var(--muted);">·</span>
+        <span>${t.home} vs ${t.away}</span>
+      </div>
+      <div style="display:flex;gap:0.4rem;">${resultBadge(t.result)}</div>
+    </div>`).join('');
+}
+
+function submitTip() {
+  const tip = {
+    date: document.getElementById('tipDate').value,
+    time: document.getElementById('tipTime').value || '00:00',
+    home: document.getElementById('tipHome').value.trim(),
+    away: document.getElementById('tipAway').value.trim(),
+    league: document.getElementById('tipLeague').value.trim(),
+    leagueFlag: document.getElementById('tipFlag').value.trim() || '⚽',
+    pick: document.getElementById('tipPick').value.trim(),
+    market: document.getElementById('tipMarket').value,
+    odds: parseFloat(document.getElementById('tipOdds').value) || 1.80,
+    confidence: parseInt(document.getElementById('tipConf').value) || 70,
+    result: document.getElementById('tipResult').value,
+    score: document.getElementById('tipScore').value.trim() || null,
+    analysis: document.getElementById('tipAnalysis').value.trim(),
+    isFree: document.getElementById('tipIsFree').checked,
+    isJackpot: document.getElementById('tipIsJackpot').checked,
+  };
+
+  if (!tip.date || !tip.home || !tip.away || !tip.league || !tip.pick) {
+    showToast('Please fill in all required fields.', 'var(--loss)');
+    return;
+  }
+
+  DB.addTip(tip);
+  showToast(`✓ Tip posted: ${tip.home} vs ${tip.away}`);
+
+  // Reset form
+  ['tipHome','tipAway','tipLeague','tipFlag','tipPick','tipOdds','tipConf','tipScore','tipAnalysis'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('tipDate').value = todayStr();
+  document.getElementById('tipTime').value = '';
+  document.getElementById('tipResult').value = 'pending';
+  document.getElementById('tipIsFree').checked = false;
+  document.getElementById('tipIsJackpot').checked = false;
+
+  loadDashboard();
+  loadManageTips();
+}
+
+function loadManageTips() {
+  const filterDate = document.getElementById('manageDate').value;
+  const tips = filterDate ? DB.getTipsByDate(filterDate) : DB.getTips();
+
+  document.getElementById('manageTipsList').innerHTML = tips.length ? tips.map(t => `
+    <div class="manage-tip-row">
+      <div>
+        <div style="font-weight:600;font-size:0.88rem;">${t.home} vs ${t.away}</div>
+        <div style="font-size:0.75rem;color:var(--muted);">${formatDate(t.date)} · ${t.leagueFlag} ${t.league} · <span class="pick-pill" style="font-size:0.68rem;">${t.pick}</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--muted);">
+        <input type="text" placeholder="score" value="${t.score||''}" style="background:var(--card2);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:0.75rem;padding:0.25rem 0.5rem;width:60px;" id="score_${t.id}"/>
+      </div>
+      <select class="result-select" onchange="updateResult('${t.id}', this.value)">
+        <option value="pending" ${t.result==='pending'?'selected':''}>⏳ Pending</option>
+        <option value="win" ${t.result==='win'?'selected':''}>✓ Won</option>
+        <option value="loss" ${t.result==='loss'?'selected':''}>✗ Lost</option>
+      </select>
+      <button class="del-btn" onclick="deleteTip('${t.id}')">Delete</button>
+    </div>`).join('')
+  : `<div style="padding:2rem;text-align:center;color:var(--muted);">No tips found.</div>`;
+}
+
+function updateResult(id, result) {
+  const score = document.getElementById('score_' + id)?.value || null;
+  DB.updateTip(id, { result, score: score || null });
+  showToast('Result updated.');
+  loadDashboard();
+}
+
+function deleteTip(id) {
+  if (!confirm('Delete this tip?')) return;
+  DB.deleteTip(id);
+  loadManageTips();
+  loadDashboard();
+  showToast('Tip deleted.', 'var(--loss)');
+}
+
+function loadSettings() {
+  const s = DB.getSettings();
+  document.getElementById('sTill').value = s.tillNumber || '';
+  document.getElementById('sWhatsapp').value = s.whatsapp || '';
+  document.getElementById('sWinRate').value = s.winRate || '';
+  document.getElementById('sSubs').value = s.totalSubscribers || '';
+}
+
+function saveSettings() {
+  const s = {
+    tillNumber: document.getElementById('sTill').value.trim(),
+    whatsapp: document.getElementById('sWhatsapp').value.trim(),
+    winRate: document.getElementById('sWinRate').value.trim(),
+    totalSubscribers: document.getElementById('sSubs').value.trim(),
+  };
+  localStorage.setItem('st_settings', JSON.stringify(s));
+  showToast('Settings saved successfully.');
+}
+</script>
+</body>
+</html>

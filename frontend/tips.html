@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Today's Tips – SheriffTips</title>
+  <link rel="stylesheet" href="css/style.css"/>
+
+  <style>
+    .page-hero {
+      position: relative;
+      padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=1400&q=70') center/cover no-repeat;
+      opacity: 0.1;
+      z-index: 0;
+    }
+    .page-hero-content { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
+
+    .date-nav { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; }
+    .date-nav button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .date-nav button:hover { border-color: var(--gold); color: var(--gold); }
+    .date-nav .current-date {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+    }
+
+    .view-toggle { display: flex; gap: 0.4rem; margin-left: auto; }
+    .view-btn {
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .view-btn.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+
+    .tips-table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .tips-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .no-tips {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--muted);
+    }
+    .no-tips h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--text); }
+
+    /* forebet-style probability row */
+    .prob-cell { min-width: 100px; }
+  </style>
+</head>
+<body>
+<div id="navContainer"></div>
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="page-hero-content">
+    <p class="eyebrow">// Daily Predictions</p>
+    <h1 class="section-title" style="font-size:clamp(2rem,5vw,3.5rem);">Today's Tips</h1>
+    <p style="color:var(--muted);font-size:0.9rem;max-width:450px;">All predictions for today's matches. Free tips visible to all. Premium picks require an active subscription.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+
+    <!-- Date nav + view toggle -->
+    <div class="date-nav">
+      <button id="prevDayBtn">← Prev</button>
+      <span class="current-date" id="displayDate"></span>
+      <button id="nextDayBtn">Next →</button>
+      <div class="view-toggle">
+        <button class="view-btn active" id="viewTable">Table</button>
+        <button class="view-btn" id="viewCards">Cards</button>
+      </div>
+    </div>
+
+    <!-- League filters -->
+    <div class="league-filters" id="leagueFilters"></div>
+
+    <!-- Stats row -->
+    <div class="stats-row" style="margin-bottom:1.5rem;" id="dayStats"></div>
+
+    <!-- TABLE VIEW -->
+    <div id="tableView" class="tips-table-wrap">
+      <table class="tip-table" id="tipsTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Match</th>
+            <th>League</th>
+            <th>Pick</th>
+            <th>Odds</th>
+            <th>Probability</th>
+            <th>Confidence</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="tipsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- CARDS VIEW -->
+    <div id="cardsView" class="tips-cards-grid" style="display:none;"></div>
+
+    <!-- EMPTY STATE -->
+    <div id="noTips" class="no-tips" style="display:none;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🔍</div>
+      <h3>No Tips Found</h3>
+      <p>No predictions posted for this date yet.</p>
+      <a href="history.html" class="btn btn-outline" style="margin-top:1.2rem;">Browse History</a>
+    </div>
+  </div>
+</section>
+
+<div id="footerContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script>
+let currentDate = todayStr();
+let activeLeague = 'All';
+let viewMode = 'table';
+
+document.addEventListener('DOMContentLoaded', () => {
+  DB.init();
+  document.head.insertAdjacentHTML('beforeend', badgeIconStyle);
+  document.getElementById('navContainer').innerHTML = buildNav('tips.html');
+  document.getElementById('footerContainer').innerHTML = buildFooter();
+  initNav();
+
+  // Date nav
+  document.getElementById('prevDayBtn').addEventListener('click', () => {
+    const d = new Date(currentDate + 'T12:00:00');
+    d.setDate(d.getDate() - 1);
+    currentDate = d.toISOString().slice(0,10);
+    render();
+  });
+  document.getElementById('nextDayBtn').addEventListener('click', () => {
+    const d = new Date(currentDate + 'T12:00:00');
+    d.setDate(d.getDate() + 1);
+    currentDate = d.toISOString().slice(0,10);
+    render();
+  });
+
+  // View toggle
+  document.getElementById('viewTable').addEventListener('click', () => {
+    viewMode = 'table';
+    document.getElementById('viewTable').classList.add('active');
+    document.getElementById('viewCards').classList.remove('active');
+    render();
+  });
+  document.getElementById('viewCards').addEventListener('click', () => {
+    viewMode = 'cards';
+    document.getElementById('viewCards').classList.add('active');
+    document.getElementById('viewTable').classList.remove('active');
+    render();
+  });
+
+  render();
+  // Sync live data from Supabase — triggers render() again when complete
+  DB.sync();
+});
+
+function render() {
+  document.getElementById('displayDate').textContent =
+    isToday(currentDate) ? 'TODAY — ' + formatDate(currentDate) : formatDate(currentDate);
+
+  const allTips = DB.getTipsByDate(currentDate);
+
+  // Build league filters
+  const leagues = ['All', ...new Set(allTips.map(t => t.league))];
+  document.getElementById('leagueFilters').innerHTML = leagues.map(l =>
+    `<button class="league-btn ${l===activeLeague?'active':''}" onclick="setLeague('${l}')">${l}</button>`
+  ).join('');
+
+  // Filter
+  const tips = activeLeague === 'All' ? allTips : allTips.filter(t => t.league === activeLeague);
+
+  // Day stats
+  const won = tips.filter(t=>t.result==='win').length;
+  const lost = tips.filter(t=>t.result==='loss').length;
+  const pending = tips.filter(t=>t.result==='pending').length;
+  document.getElementById('dayStats').innerHTML = `
+    <div class="stat-box"><div class="num">${tips.length}</div><div class="lbl">Total Tips</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--win)">${won}</div><div class="lbl">Won</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--loss)">${lost}</div><div class="lbl">Lost</div></div>
+    <div class="stat-box"><div class="num" style="color:var(--gold)">${pending}</div><div class="lbl">Pending</div></div>
+  `;
+
+  const tableView = document.getElementById('tableView');
+  const cardsView = document.getElementById('cardsView');
+  const noTips = document.getElementById('noTips');
+
+  if (!tips.length) {
+    tableView.style.display = 'none';
+    cardsView.style.display = 'none';
+    noTips.style.display = 'block';
+    return;
+  }
+  noTips.style.display = 'none';
+
+  if (viewMode === 'table') {
+    tableView.style.display = 'block';
+    cardsView.style.display = 'none';
+    renderTable(tips);
+  } else {
+    tableView.style.display = 'none';
+    cardsView.style.display = 'grid';
+    renderCards(tips);
+  }
+}
+
+function renderTable(tips) {
+  const tbody = document.getElementById('tipsTableBody');
+  tbody.innerHTML = tips.map(tip => {
+    // Support both snake_case (Supabase) and camelCase (localStorage cache)
+    const isFree    = tip.is_free    || tip.isFree    || false;
+    const isJackpot = tip.is_jackpot || tip.isJackpot || false;
+    const flag      = tip.league_flag || tip.leagueFlag || '⚽';
+
+    const locked = !isFree;
+    const pickHtml = locked
+      ? `<span style="filter:blur(4px);font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--gold);">XXXXXXXXX</span>`
+      : `<span class="pick-pill">${tip.pick}</span>`;
+    const oddsHtml = locked
+      ? `<span style="filter:blur(4px);font-family:'JetBrains Mono',monospace;">X.XX</span>`
+      : `<span style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;">@${tip.odds}</span>`;
+
+    // fake prob values based on odds
+    const homeP = Math.round(50 + (isFree ? (2 - tip.odds) * 20 : 15));
+    const awayP = Math.round(30);
+    const drawP = 100 - homeP - awayP;
+
+    return `<tr>
+      <td data-label="Time"><span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--muted2);">${tip.time}</span></td>
+      <td data-label="Match">
+        <div style="font-weight:600;font-size:0.9rem;">${tip.home} vs ${tip.away}</div>
+        ${isJackpot ? '<span class="badge badge-vip" style="font-size:0.6rem;">⭐ Jackpot</span>' : ''}
+        ${isFree ? '<span class="badge badge-free" style="font-size:0.6rem;">FREE</span>' : '<span class="badge badge-vip" style="font-size:0.6rem;">VIP</span>'}
+      </td>
+      <td data-label="League"><span style="font-size:0.82rem;">${flag} ${tip.league}</span></td>
+      <td data-label="Pick">${pickHtml}</td>
+      <td data-label="Odds">${oddsHtml}</td>
+      <td data-label="Probability" class="prob-cell">
+        <div class="prob-bar">
+          <div class="prob-home" style="flex:${homeP}"></div>
+          <div class="prob-draw" style="flex:${Math.max(drawP,0)}"></div>
+          <div class="prob-away" style="flex:${awayP}"></div>
+        </div>
+        <div class="prob-labels"><span>${homeP}%</span><span>${Math.max(drawP,0)}%</span><span>${awayP}%</span></div>
+      </td>
+      <td data-label="Confidence">
+        <div class="conf-wrap">
+          <div class="conf-track" style="min-width:60px;"><div class="conf-fill" style="width:${tip.confidence}%"></div></div>
+          <span class="conf-label">${tip.confidence}%</span>
+        </div>
+      </td>
+      <td data-label="Result">${resultBadge(tip.result)}${tip.score?`<div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${tip.score}</div>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCards(tips) {
+  document.getElementById('cardsView').innerHTML = tips.map(t => tipCard(t, true)).join('');
+}
+
+function setLeague(l) {
+  activeLeague = l;
+  render();
+}
+</script>
+</body>
+</html>

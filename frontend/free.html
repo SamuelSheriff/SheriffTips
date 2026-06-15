@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Free Tips – SheriffTips</title>
+  <link rel="stylesheet" href="css/style.css"/>
+
+  <style>
+    .page-hero {
+      position: relative; padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border); overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=1400&q=70') center/cover no-repeat;
+      opacity: 0.09; z-index: 0;
+    }
+    .page-hero-content { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
+
+    .free-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.1rem; }
+
+    .free-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+    .free-card:hover { transform: translateY(-2px); border-color: var(--gold-dim); }
+    .free-card-head {
+      background: var(--card2);
+      padding: 0.65rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .free-card-body { padding: 1.2rem 1.1rem; }
+    .free-label {
+      background: rgba(76,175,80,0.12);
+      color: var(--win);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+      border: 1px solid rgba(76,175,80,0.3);
+    }
+
+    .cta-banner {
+      background: var(--card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 2.5rem;
+      text-align: center;
+      margin-top: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(201,168,76,0.07), transparent 70%);
+    }
+    .cta-banner-content { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+<div id="navContainer"></div>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="page-hero-content">
+    <p class="eyebrow">// No Payment Required</p>
+    <h1 class="section-title" style="font-size:clamp(2rem,5vw,3.5rem);">Free Tips</h1>
+    <p style="color:var(--muted);font-size:0.9rem;max-width:450px;">Every day, the Sheriff releases at least one free prediction. No subscription needed — just good picks, on the house.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+
+    <!-- Today's free tips -->
+    <p class="eyebrow">// Today</p>
+    <h2 class="section-title" style="margin-bottom:1.5rem;">Today's Free Tips</h2>
+    <div class="free-grid" id="todayFreeTips"></div>
+
+    <hr class="section-divider" style="margin:3rem 0;"/>
+
+    <!-- All recent free tips -->
+    <p class="eyebrow">// Recent</p>
+    <h2 class="section-title" style="margin-bottom:1.5rem;">Recent Free Tips</h2>
+    <div class="tips-table-wrap">
+      <table class="tip-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Match</th>
+            <th>League</th>
+            <th>Pick</th>
+            <th>Odds</th>
+            <th>Confidence</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="freeTipsHistory"></tbody>
+      </table>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-banner">
+      <div class="cta-banner-content">
+        <div style="font-size:2.5rem;margin-bottom:0.8rem;">🔓</div>
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:2rem;margin-bottom:0.5rem;">Want ALL the Tips?</h3>
+        <p style="color:var(--muted);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto;">Free tips are just a taste. Subscribe for full daily picks, jackpot analysis, and multibets delivered to WhatsApp.</p>
+        <a href="subscribe.html" class="btn btn-gold">Subscribe from KES 50</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script>
+// render() is called by DB.sync() after live Supabase data arrives
+function render() { renderFree(); }
+
+function renderFree() {
+  const freeTips  = DB.getFreeTips();
+  const todayFree = freeTips.filter(t => isToday(t.date));
+  const recentFree = freeTips.slice(0, 20);
+
+  // Today's free tips
+  const todayEl = document.getElementById('todayFreeTips');
+  if (todayFree.length) {
+    todayEl.innerHTML = todayFree.map(tip => {
+      const flag = tip.league_flag || tip.leagueFlag || '⚽';
+      return `
+        <div class="free-card">
+          <div class="free-card-head">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--gold);">${flag} ${tip.league}</span>
+            <span class="free-label">✓ FREE</span>
+          </div>
+          <div class="free-card-body">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;margin-bottom:0.6rem;">
+              ${tip.home} <span style="color:var(--gold)">VS</span> ${tip.away}
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+              <span class="pick-pill">${tip.pick}</span>
+              <span style="background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.55rem;font-size:0.72rem;font-family:'JetBrains Mono',monospace;">@${tip.odds}</span>
+              <span style="background:var(--card2);border:1px solid var(--border);border-radius:4px;padding:0.2rem 0.55rem;font-size:0.72rem;color:var(--muted);">${tip.time} EAT</span>
+            </div>
+            <div class="conf-wrap" style="margin-bottom:0.8rem;">
+              <div class="conf-track"><div class="conf-fill" style="width:${tip.confidence}%"></div></div>
+              <span class="conf-label">${tip.confidence}%</span>
+            </div>
+            ${tip.analysis ? `<p style="font-size:0.8rem;color:var(--muted);line-height:1.55;margin-bottom:0.8rem;">${tip.analysis}</p>` : ''}
+            ${resultBadge(tip.result)}
+            ${tip.score ? `<span style="font-size:0.75rem;color:var(--muted);margin-left:0.4rem;">Score: ${tip.score}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  } else {
+    todayEl.innerHTML = `<p style="color:var(--muted);">Today's free tip hasn't been posted yet. Check back soon or browse recent free tips below.</p>`;
+  }
+
+  // Recent free tips table
+  document.getElementById('freeTipsHistory').innerHTML = recentFree.map(tip => {
+    const flag = tip.league_flag || tip.leagueFlag || '⚽';
+    return `
+      <tr>
+        <td data-label="Date"><span style="font-size:0.8rem;color:var(--muted2);">${formatDate(tip.date)}</span></td>
+        <td data-label="Match"><span style="font-weight:600;">${tip.home} vs ${tip.away}</span></td>
+        <td data-label="League"><span style="font-size:0.82rem;">${flag} ${tip.league}</span></td>
+        <td data-label="Pick"><span class="pick-pill">${tip.pick}</span></td>
+        <td data-label="Odds"><span style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;">@${tip.odds}</span></td>
+        <td data-label="Confidence">
+          <div class="conf-wrap">
+            <div class="conf-track" style="min-width:50px;"><div class="conf-fill" style="width:${tip.confidence}%"></div></div>
+            <span class="conf-label">${tip.confidence}%</span>
+          </div>
+        </td>
+        <td data-label="Result">${resultBadge(tip.result)}${tip.score?`<span style="font-size:0.7rem;color:var(--muted);margin-left:4px;">${tip.score}</span>`:''}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  DB.init();
+  document.head.insertAdjacentHTML('beforeend', badgeIconStyle);
+  document.getElementById('navContainer').innerHTML = buildNav('free.html');
+  document.getElementById('footerContainer').innerHTML = buildFooter();
+  initNav();
+
+  renderFree();
+  // Sync live data from Supabase — triggers render() again when complete
+  DB.sync();
+});
+</script>
+</body>
+</html>

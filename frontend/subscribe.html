@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Subscribe – SheriffTips</title>
+  <link rel="stylesheet" href="css/style.css"/>
+
+  <style>
+    .page-hero {
+      position: relative; padding: 3.5rem 1.5rem 2.5rem;
+      border-bottom: 1px solid var(--border); overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=1400&q=70') center/cover no-repeat;
+      opacity: 0.09; z-index: 0;
+    }
+    .page-hero-content { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
+
+    .sub-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .pkg-tabs { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .pkg-tab {
+      padding: 0.4rem 1rem; border-radius: 5px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--muted2); font-size: 0.82rem; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pkg-tab.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+
+    .pkg-detail-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      display: none;
+    }
+    .pkg-detail-card.active { display: block; }
+    .pkg-detail-card.featured-pkg { border-color: var(--gold); }
+
+    .pkg-detail-head { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+    .pkg-detail-name { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.04em; }
+    .pkg-detail-price { font-family: 'JetBrains Mono', monospace; font-size: 3rem; font-weight: 700; color: var(--gold); line-height: 1; }
+    .pkg-detail-price sub { font-size: 1rem; color: var(--muted); font-weight: 400; vertical-align: middle; }
+
+    .pkg-includes { margin-bottom: 1.5rem; }
+    .pkg-includes h4 { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.8rem; }
+    .pkg-includes li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; color: var(--muted2); }
+    .pkg-includes li:last-child { border-bottom: none; }
+    .pkg-includes li span.check { color: var(--gold); font-weight: 800; flex-shrink: 0; }
+
+    /* M-PESA SIDE */
+    .mpesa-side { position: sticky; top: calc(var(--nav-h) + 1rem); }
+
+    .amount-display {
+      background: var(--card2);
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+    .amount-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+    .amount-value { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--gold); }
+
+    .faq { margin-top: 2rem; }
+    .faq-item { border-bottom: 1px solid var(--border); }
+    .faq-q {
+      width: 100%; text-align: left; background: none; border: none;
+      color: var(--text); font-size: 0.88rem; font-weight: 600;
+      padding: 1rem 0; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center;
+      transition: color 0.15s;
+    }
+    .faq-q:hover { color: var(--gold); }
+    .faq-a { font-size: 0.83rem; color: var(--muted); line-height: 1.65; padding-bottom: 1rem; display: none; }
+    .faq-a.open { display: block; }
+    .faq-arrow { transition: transform 0.2s; }
+    .faq-arrow.open { transform: rotate(180deg); }
+
+    @media (max-width: 900px) {
+      .sub-layout { grid-template-columns: 1fr; }
+      .mpesa-side { position: static; }
+    }
+  </style>
+</head>
+<body>
+<div id="navContainer"></div>
+
+<div class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="page-hero-content">
+    <p class="eyebrow">// Get Full Access</p>
+    <h1 class="section-title" style="font-size:clamp(2rem,5vw,3.5rem);">Subscribe</h1>
+    <p style="color:var(--muted);font-size:0.9rem;max-width:480px;">Choose a package, pay via M-Pesa, and get your tips on WhatsApp within minutes.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-inner">
+    <div class="sub-layout">
+
+      <!-- LEFT: PACKAGES -->
+      <div>
+        <p class="eyebrow">// Choose Your Plan</p>
+        <h2 class="section-title" style="margin-bottom:1.2rem;">Packages</h2>
+
+        <div class="pkg-tabs">
+          <button class="pkg-tab active" onclick="switchPkg(0)">Daily</button>
+          <button class="pkg-tab" onclick="switchPkg(1)">Super MultiBet</button>
+          <button class="pkg-tab" onclick="switchPkg(2)">MidWeek Jackpot</button>
+          <button class="pkg-tab" onclick="switchPkg(3)">Mega Jackpot</button>
+          <button class="pkg-tab" onclick="switchPkg(4)">Half Time / Full Time</button>
+        </div>
+
+        <!-- DAILY -->
+        <div class="pkg-detail-card active" id="pkg0">
+          <div class="pkg-detail-head">
+            <div class="pkg-detail-name">Daily Tips</div>
+            <div class="pkg-detail-price">KES 50<sub>/day</sub></div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">24-hour access. Perfect for one-day bettors.</p>
+          </div>
+          <div class="pkg-includes">
+            <h4>What's Included</h4>
+            <ul>
+              <li><span class="check">✓</span> All daily football predictions</li>
+              <li><span class="check">✓</span> Match analysis for each game</li>
+              <li><span class="check">✓</span> WhatsApp delivery before kickoff</li>
+              <li><span class="check">✓</span> Win/loss record tracking</li>
+              <li><span class="check">✓</span> Access to our daily free tip</li>
+            </ul>
+          </div>
+          <button class="btn btn-outline btn-full" onclick="selectPkg('Daily Tips','50')">Select This Package</button>
+        </div>
+
+        <!-- SUPER MULTIBET -->
+        <div class="pkg-detail-card featured-pkg" id="pkg1">
+          <div class="pkg-detail-head">
+            <div style="display:inline-block;background:var(--gold);color:#000;font-size:0.6rem;font-weight:800;letter-spacing:0.12em;padding:0.2rem 0.7rem;border-radius:3px;margin-bottom:0.5rem;">BEST VALUE</div>
+            <div class="pkg-detail-name">Super MultiBet</div>
+            <div class="pkg-detail-price">KES 200<sub>/week</sub></div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">7-day access. Best value for serious bettors.</p>
+          </div>
+          <div class="pkg-includes">
+            <h4>What's Included</h4>
+            <ul>
+              <li><span class="check">✓</span> All daily football predictions</li>
+              <li><span class="check">✓</span> Daily MultiBet selections (3-5 games)</li>
+              <li><span class="check">✓</span> MidWeek jackpot tips</li>
+              <li><span class="check">✓</span> Deep match analysis</li>
+              <li><span class="check">✓</span> WhatsApp delivery before kickoff</li>
+              <li><span class="check">✓</span> Priority WhatsApp support</li>
+              <li><span class="check">✓</span> 7 days continuous access</li>
+            </ul>
+          </div>
+          <button class="btn btn-gold btn-full" onclick="selectPkg('Super MultiBet','200')">Select This Package</button>
+        </div>
+
+        <!-- MIDWEEK JACKPOT -->
+        <div class="pkg-detail-card" id="pkg2">
+          <div class="pkg-detail-head">
+            <div class="pkg-detail-name">MidWeek Jackpot</div>
+            <div class="pkg-detail-price">KES 150<sub>/jackpot</sub></div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">MidWeek only. Deep jackpot analysis, per jackpot cycle.</p>
+          </div>
+          <div class="pkg-includes">
+            <h4>What's Included</h4>
+            <ul>
+              <li><span class="check">✓</span> Full MidWeek jackpot predictions</li>
+              <li><span class="check">✓</span> Game-by-game breakdown</li>
+              <li><span class="check">✓</span> Odds comparison guide</li>
+              <li><span class="check">✓</span> WhatsApp delivery</li>
+              <li><span class="check">✓</span> Bonus doubles selections</li>
+            </ul>
+          </div>
+          <button class="btn btn-outline btn-full" onclick="selectPkg('MidWeek Jackpot','150')">Select This Package</button>
+        </div>
+
+        <!-- MEGA JACKPOT -->
+        <div class="pkg-detail-card" id="pkg3">
+          <div class="pkg-detail-head">
+            <div class="pkg-detail-name">Mega Jackpot</div>
+            <div class="pkg-detail-price">KES 300<sub>/jackpot</sub></div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">Weekend Mega Jackpot. All 17 games with premium analysis.</p>
+          </div>
+          <div class="pkg-includes">
+            <h4>What's Included</h4>
+            <ul>
+              <li><span class="check">✓</span> All 17 Mega Jackpot game predictions</li>
+              <li><span class="check">✓</span> In-depth match analysis per game</li>
+              <li><span class="check">✓</span> Bonus doubles & alternatives</li>
+              <li><span class="check">✓</span> WhatsApp + SMS delivery</li>
+              <li><span class="check">✓</span> VIP WhatsApp group access</li>
+              <li><span class="check">✓</span> Post-jackpot review</li>
+            </ul>
+          </div>
+          <button class="btn btn-outline btn-full" onclick="selectPkg('Mega Jackpot','300')">Select This Package</button>
+        </div>
+
+        <!-- HTFT -->
+        <div class="pkg-detail-card" id="pkg4">
+          <div class="pkg-detail-head">
+            <div class="pkg-detail-name">Half Time / Full Time</div>
+            <div class="pkg-detail-price">KES 100<sub>/day</sub></div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-top:0.5rem;">Daily HTFT specialist picks — high odds, high reward.</p>
+          </div>
+          <div class="pkg-includes">
+            <h4>What's Included</h4>
+            <ul>
+              <li><span class="check">✓</span> Daily HT/FT predictions</li>
+              <li><span class="check">✓</span> High-odds selections (5.0+)</li>
+              <li><span class="check">✓</span> Match insight and reasoning</li>
+              <li><span class="check">✓</span> WhatsApp delivery</li>
+            </ul>
+          </div>
+          <button class="btn btn-outline btn-full" onclick="selectPkg('Half Time / Full Time','100')">Select This Package</button>
+        </div>
+
+        <!-- FAQ -->
+        <div class="faq" style="margin-top:2.5rem;">
+          <p class="eyebrow">// Common Questions</p>
+          <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;margin-bottom:1rem;">FAQ</h3>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">When do I receive my tips? <span class="faq-arrow">▾</span></button>
+            <div class="faq-a">Tips are sent to your WhatsApp within 15-30 minutes of confirming your payment. Tips for the day are sent before the first match kicks off.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">What if I don't receive my tips? <span class="faq-arrow">▾</span></button>
+            <div class="faq-a">Send your M-Pesa confirmation SMS to our WhatsApp number. Our team responds within minutes during business hours (8AM–9PM EAT).</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">Can I get a refund? <span class="faq-arrow">▾</span></button>
+            <div class="faq-a">We do not offer refunds on prediction services. However, if you experience any service issues, contact us on WhatsApp and we'll make it right.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">Which betting sites work best with your tips? <span class="faq-arrow">▾</span></button>
+            <div class="faq-a">Our tips work on SportPesa, Betika, Mozzart Bet, OdiBets, and most Kenyan bookmakers. We include suggested odds from the best available markets.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: M-PESA -->
+      <div class="mpesa-side">
+        <div class="mpesa-card">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:0.04em;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.5rem;">
+            📱 Pay via M-Pesa
+          </div>
+
+          <div class="amount-display" id="amountDisplay">
+            <div class="amount-label">Selected Package</div>
+            <div id="pkgName" style="font-weight:700;font-size:0.95rem;margin-bottom:0.3rem;">Daily Tips</div>
+            <div class="amount-label">Amount to Send</div>
+            <div class="amount-value" id="amountValue">KES 50</div>
+          </div>
+
+          <div class="form-label" style="margin-bottom:0.4rem;">Till Number</div>
+          <div class="mpesa-till" id="tillDisplay">XXXXXXX</div>
+          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:1.2rem;">Buy Goods & Services</div>
+
+          <ol class="mpesa-steps">
+            <li>Open <strong>M-Pesa</strong> on your phone</li>
+            <li>Select <strong>Lipa Na M-Pesa</strong></li>
+            <li>Select <strong>Buy Goods & Services</strong></li>
+            <li>Enter Till: <strong id="tillInSteps" style="color:var(--gold);">XXXXXXX</strong></li>
+            <li>Enter <strong id="amountInSteps">KES 50</strong> exactly</li>
+            <li>Enter your PIN and <strong>confirm</strong></li>
+            <li>Send the <strong>M-Pesa SMS</strong> to our WhatsApp</li>
+          </ol>
+
+          <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.8rem;">
+            <a href="#" id="waLink" class="wa-btn" style="justify-content:center;">
+              💬 Send Confirmation on WhatsApp
+            </a>
+            <p style="font-size:0.75rem;color:var(--muted);text-align:center;line-height:1.5;">
+              Include your name and selected package in the WhatsApp message. We activate within minutes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Track record teaser -->
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;margin-top:1rem;">
+          <div style="font-size:0.72rem;color:var(--gold);font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem;">Sheriff's Track Record</div>
+          <div id="trackRecord"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footerContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+<script>
+let activePkgIdx = 0;
+
+// Global render hook called by DB.sync() when new Supabase data arrives
+function render() {
+  const all = DB.getTips();
+  const won = all.filter(t => t.result === 'win').length;
+  const settled = all.filter(t => t.result !== 'pending').length;
+  const wr = settled ? Math.round(won / settled * 100) : 0;
+  
+  const trEl = document.getElementById('trackRecord');
+  if (trEl) {
+    trEl.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;text-align:center;">
+        <div style="background:var(--card2);border-radius:6px;padding:0.7rem;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--win);">${won}/${settled}</div>
+          <div style="font-size:0.65rem;color:var(--muted);">TIPS WON</div>
+        </div>
+        <div style="background:var(--card2);border-radius:6px;padding:0.7rem;">
+          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:var(--gold);">${wr}%</div>
+          <div style="font-size:0.65rem;color:var(--muted);">WIN RATE</div>
+        </div>
+      </div>
+      <a href="history.html" style="display:block;text-align:center;font-size:0.75rem;color:var(--gold);margin-top:0.8rem;">View Full History →</a>
+    `;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  DB.init();
+  document.head.insertAdjacentHTML('beforeend', badgeIconStyle);
+  document.getElementById('navContainer').innerHTML = buildNav('subscribe.html');
+  document.getElementById('footerContainer').innerHTML = buildFooter();
+  initNav();
+
+  const s = DB.getSettings();
+  document.getElementById('tillDisplay').textContent = s.tillNumber || 'XXXXXXX';
+  document.getElementById('tillInSteps').textContent = s.tillNumber || 'XXXXXXX';
+  document.getElementById('waLink').href = `https://wa.me/${s.whatsapp || '254XXXXXXXXX'}`;
+
+  // Initial render from cache
+  render();
+
+  // Sync from Supabase
+  DB.sync();
+});
+
+function switchPkg(idx) {
+  activePkgIdx = idx;
+  document.querySelectorAll('.pkg-tab').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.pkg-detail-card').forEach((c,i) => c.classList.toggle('active', i===idx));
+}
+
+function selectPkg(name, amount) {
+  document.getElementById('pkgName').textContent = name;
+  document.getElementById('amountValue').textContent = `KES ${amount}`;
+  document.getElementById('amountInSteps').textContent = `KES ${amount}`;
+  const s = DB.getSettings();
+  const msg = encodeURIComponent(`Hello SheriffTips, I just sent KES ${amount} for ${name}. Here is my confirmation:`);
+  document.getElementById('waLink').href = `https://wa.me/${s.whatsapp || '254XXXXXXXXX'}?text=${msg}`;
+  // Scroll to mpesa side
+  document.querySelector('.mpesa-side').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  showToast(`Package selected: ${name} — KES ${amount}`);
+}
+
+function toggleFaq(btn) {
+  const a = btn.nextElementSibling;
+  const arrow = btn.querySelector('.faq-arrow');
+  a.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+</script>
+</body>
+</html>
